@@ -373,11 +373,11 @@ dialog[open]{position:fixed;top:clamp(56px,8vh,96px);bottom:auto;left:0;right:0;
 
 /* Keep row actions available while the editor scrolls horizontally. */
 @media (max-width: 1500px) {
-  #editor tbody td.actions { position: sticky; right: 0; z-index: 3; background: var(--surface); border-left: 1px solid var(--line-dark); }
+  #editor tbody td.actions { position: sticky; right: -16px; z-index: 3; background: var(--surface); border-left: 1px solid var(--line-dark); }
   #editor tbody tr.tree-parent > td.actions { background: var(--parent); }
   #editor tbody tr:hover > td.actions { background: var(--row-hover); }
   #editor tbody tr.tree-parent:hover > td.actions { background: var(--row-hover); }
-  #editor thead th:last-child { right: 0; z-index: 4; border-left: 1px solid var(--line-dark); }
+  #editor thead th:last-child { right: -16px; z-index: 4; font-size: 12px; border-left: 1px solid var(--line-dark); }
   #editor td.actions:has(.row-menu[open]) { z-index: 5; }
 }
 </style>
