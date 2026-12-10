@@ -366,6 +366,20 @@ dialog[open]{position:fixed;top:clamp(56px,8vh,96px);bottom:auto;left:0;right:0;
 #editor tr.row-multi-selected > td{background:var(--row-selection)!important}
 #editor tr.row-multi-selected > td:first-child{box-shadow:inset 3px 0 var(--primary)}
 #editor tr.row-multi-selected .row-drag-handle{opacity:1;color:var(--primary)}
+
+/* Inline validation messages: visible and associated with their controls. */
+.field-error{display:block;flex-basis:100%;width:100%;margin-top:4px;color:var(--danger);font-size:12px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.type-popover label:has(.field-error){flex-wrap:wrap}
+
+/* Keep row actions available while the editor scrolls horizontally. */
+@media (max-width: 1500px) {
+  #editor tbody td.actions { position: sticky; right: 0; z-index: 3; background: var(--surface); border-left: 1px solid var(--line-dark); }
+  #editor tbody tr.tree-parent > td.actions { background: var(--parent); }
+  #editor tbody tr:hover > td.actions { background: var(--row-hover); }
+  #editor tbody tr.tree-parent:hover > td.actions { background: var(--row-hover); }
+  #editor thead th:last-child { right: 0; z-index: 4; border-left: 1px solid var(--line-dark); }
+  #editor td.actions:has(.row-menu[open]) { z-index: 5; }
+}
 </style>
 <body><a class="skip-link" href="#editor-section">Перейти к редактору</a>
 <header class="topbar"><div class="topbar-inner">
@@ -627,8 +641,56 @@ async function copyTable(){if(!validateDocumentation())return;try{await navigato
 
 // ===== 08. Validation and tool dispatch =====
 let checked=true, undoNames=null, importKind='', pastedHTML='', candidate=null;
-function hasCyrillic(v){return /\p{Script=Cyrillic}/u.test(v)}function validTitle(){let el=$('title'),bad=hasCyrillic(el.value);el.classList.toggle('invalid',bad);el.setAttribute('aria-invalid',String(bad));el.title=bad?'Кириллица в названии DTO недопустима':'';return !bad}function issues(ns,prefix='',out=[]){let counts=new Map();for(const n of ns)counts.set(n.name,(counts.get(n.name)||0)+1);ns.forEach((n,i)=>{let p=prefix+i;const add=(key,msg)=>out.push({p,key,msg});if(!n.name.trim())add('name','Пустое имя');else if(hasCyrillic(n.name))add('name','Кириллица в имени поля недопустима');if(counts.get(n.name)>1)add('name','Дубликат имени');if(!types.includes(n.type))add('type','Неизвестный тип');if(!['Да','Нет','Условно'].includes(n.req))add('req','Некорректная обязательность');if(n.type.startsWith('array'))try{bounds(n,n.name)}catch(e){add('minItems',e.message)}if(n.req==='Условно'&&!String(n.condition??'').trim())add('condition','Укажите условие обязательности');try{if(container(n)){if(n.example)fail(n.name,'Пример задаётся дочерними полями')}else if(types.includes(n.type)){if(n.type.startsWith('array[')&&n.exampleMode==='list'&&n.example.trim())arrayExampleValues(n,n.name);else scalar(n,n.type.startsWith('array[')?n.type.slice(6,-1):n.type,n.example,n.name)}}catch(e){add(/precision\/scale/.test(e.message)&&(!/^\d+$/.test(n.precision)||!/^\d+$/.test(n.scale)||+n.scale>+n.precision||+n.precision<1||+n.precision>38)?'precision':'example',e.message)}issues(n.children,p+'.',out)});return out}
-function validateUI(){checked=true;let titleOK=validTitle(),es=issues(roots);document.querySelectorAll('#editor .invalid').forEach(x=>{x.classList.remove('invalid');x.removeAttribute('aria-invalid');x.removeAttribute('data-validation-note');if(x.dataset.lintNote)x.title='Рекомендации по именованию:\n'+x.dataset.lintNote;else x.removeAttribute('title')});for(const e of es){let el=document.querySelector(`#editor [data-path="${e.p}"][data-key="${e.key}"]`);if(el){el.closest('.type-options')?.setAttribute('open','');el.classList.add('invalid');el.setAttribute('aria-invalid','true');el.dataset.validationNote=e.msg;el.title=e.msg+(el.dataset.lintNote?'\n\nРекомендации по именованию:\n'+el.dataset.lintNote:'')}}updateTreeErrorIndicators(es);$('status').textContent=es.length?'Ошибок: '+es.length+'\n'+es.map(e=>e.msg).join('\n'): '';if(es.length){result=null;$('output').textContent=''}if(!titleOK){$('status').textContent+='\nКириллица в названии DTO недопустима';result=null;$('output').textContent='';$('xmlOutput').textContent=''}return titleOK&&!es.length}
+function hasCyrillic(v){return /\p{Script=Cyrillic}/u.test(v)}
+let inlineErrorSerial=0;
+function clearInlineError(el){
+  const id=el.dataset.inlineErrorId;
+  if(!id)return;
+  document.getElementById(id)?.remove();
+  const ids=(el.getAttribute('aria-describedby')||'').split(/\s+/).filter(x=>x&&x!==id);
+  if(ids.length)el.setAttribute('aria-describedby',ids.join(' '));else el.removeAttribute('aria-describedby');
+  delete el.dataset.inlineErrorId;
+}
+function setInlineError(el,message){
+  clearInlineError(el);
+  const note=document.createElement('span');
+  note.id='dto-field-error-'+(++inlineErrorSerial);
+  note.className='field-error';
+  note.textContent='Ошибка: '+message;
+  const label=el.closest('.type-options label');
+  const host=label||el.closest('td')||el.closest('.project-field');
+  if(!host)return;
+  host.append(note);
+  el.dataset.inlineErrorId=note.id;
+  const ids=(el.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean);
+  ids.push(note.id);el.setAttribute('aria-describedby',ids.join(' '));
+}
+function validTitle(){let el=$('title'),bad=hasCyrillic(el.value);el.classList.toggle('invalid',bad);el.setAttribute('aria-invalid',String(bad));el.title=bad?'Кириллица в названии DTO недопустима':'';if(bad)setInlineError(el,el.title);else clearInlineError(el);return !bad}function issues(ns,prefix='',out=[]){let counts=new Map();for(const n of ns)counts.set(n.name,(counts.get(n.name)||0)+1);ns.forEach((n,i)=>{let p=prefix+i;const add=(key,msg)=>out.push({p,key,msg});if(!n.name.trim())add('name','Пустое имя');else if(hasCyrillic(n.name))add('name','Кириллица в имени поля недопустима');if(counts.get(n.name)>1)add('name','Дубликат имени');if(!types.includes(n.type))add('type','Неизвестный тип');if(!['Да','Нет','Условно'].includes(n.req))add('req','Некорректная обязательность');if(n.type.startsWith('array'))try{bounds(n,n.name)}catch(e){add('minItems',e.message)}if(n.req==='Условно'&&!String(n.condition??'').trim())add('condition','Укажите условие обязательности');try{if(container(n)){if(n.example)fail(n.name,'Пример задаётся дочерними полями')}else if(types.includes(n.type)){if(n.type.startsWith('array[')&&n.exampleMode==='list'&&n.example.trim())arrayExampleValues(n,n.name);else scalar(n,n.type.startsWith('array[')?n.type.slice(6,-1):n.type,n.example,n.name)}}catch(e){add(/precision\/scale/.test(e.message)&&(!/^\d+$/.test(n.precision)||!/^\d+$/.test(n.scale)||+n.scale>+n.precision||+n.precision<1||+n.precision>38)?'precision':'example',e.message)}issues(n.children,p+'.',out)});return out}
+function validateUI(){
+  checked=true;
+  const titleOK=validTitle(),es=issues(roots),byControl=new Map();
+  document.querySelectorAll('#editor .invalid').forEach(el=>{
+    clearInlineError(el);el.classList.remove('invalid');el.removeAttribute('aria-invalid');el.removeAttribute('data-validation-note');
+    if(el.dataset.lintNote)el.title='Рекомендации по именованию:\n'+el.dataset.lintNote;else el.removeAttribute('title');
+  });
+  for(const e of es){
+    const el=document.querySelector(`#editor [data-path="${e.p}"][data-key="${e.key}"]`);
+    if(!el)continue;
+    if(!byControl.has(el))byControl.set(el,[]);
+    byControl.get(el).push(e.msg);
+  }
+  for(const [el,messages] of byControl){
+    const message=messages.join('; ');
+    el.closest('.type-options')?.setAttribute('open','');el.classList.add('invalid');el.setAttribute('aria-invalid','true');
+    el.dataset.validationNote=message;el.title=message+(el.dataset.lintNote?'\n\nРекомендации по именованию:\n'+el.dataset.lintNote:'');
+    setInlineError(el,message);
+  }
+  updateTreeErrorIndicators(es);
+  $('status').textContent=es.length?'Ошибок: '+es.length+'\n'+es.map(e=>e.msg).join('\n'):'';
+  if(es.length){result=null;$('output').textContent=''}
+  if(!titleOK){$('status').textContent+='\nКириллица в названии DTO недопустима';result=null;$('output').textContent='';$('xmlOutput').textContent=''}
+  return titleOK&&!es.length;
+}
 function tool(v){if(v==='backup'){openBackup();return}if(v==='lint'){openLint();return}if(v==='check'){validateUI();return}if(v==='undo'){if(undoNames){try{let map=new Map(undoNames.map(([n,old])=>[n,old])),live=new Set();function check(ns){let seen=new Set();for(const n of ns){live.add(n);let name=map.has(n)?map.get(n):n.name;if(seen.has(name))throw Error('Отмена создаст дубликат: '+name);seen.add(name);check(n.children)}}check(roots);if(undoNames.some(([n,old,next])=>!live.has(n)||n.name!==next))throw Error('DTO изменён после конвертации; отмена недоступна');for(const [n,name] of undoNames)n.name=name;undoNames=null;render()}catch(e){$('status').textContent=e.message}}return}if(!v)return;let changes=[];function walk(ns){let seen=new Set();for(const n of ns){if(hasCyrillic(n.name))throw Error('Исправьте кириллицу в имени: '+n.name);let name=formatName(tokens(n.name),v);if(seen.has(name))throw Error('Коллизия: '+name);seen.add(name);changes.push([n,n.name,name]);walk(n.children)}}try{walk(roots);undoNames=changes;lintConfig.style=v;storeSettings();for(const [n,old,name] of changes)n.name=name;render()}catch(e){$('status').textContent=e.message}}
 
 // ===== 09. Import controllers and parsers =====
