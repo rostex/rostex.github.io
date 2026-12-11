@@ -371,6 +371,11 @@ dialog[open]{position:fixed;top:clamp(56px,8vh,96px);bottom:auto;left:0;right:0;
 .field-error{display:block;flex-basis:100%;width:100%;margin-top:4px;color:var(--danger);font-size:12px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
 .type-popover label:has(.field-error){flex-wrap:wrap}
 
+/* Dictionary forms open near the selected row, or above the list for a new entry. */
+.field-dict-form[hidden]{display:none}
+.field-dict-form:not([hidden]){margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2)}
+.field-dict-list>.field-dict-form:not([hidden]){margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0}
+
 /* Wider import dialog gives nested names room on desktop and landscape tablets. */
 #importDialog{width:min(1080px,96vw);max-width:96vw}
 
@@ -452,7 +457,8 @@ dialog[open]{position:fixed;top:clamp(56px,8vh,96px);bottom:auto;left:0;right:0;
   <p class="muted">Термины вызывают рекомендации. Замена применяется только по вашему выбору.</p>
   <div class="field-dict-toolbar"><label for="recommendationSearch">Поиск</label><input id="recommendationSearch" type="search" placeholder="Термин, причина или замена" autocomplete="off"><span id="recommendationCount" class="muted"></span><button id="recommendationNew" type="button">Добавить запись</button></div>
   <div id="recommendationList" class="field-dict-list" aria-label="Записи словаря рекомендаций"></div>
-  <div class="recommendation-form field-dict-form"><strong id="recommendationFormTitle">Новая запись</strong><div class="recommendation-fields"><label>Термин<input id="recommendationTerm" autocomplete="off" placeholder="Например, acc"></label><div class="recommendation-reason-field"><label for="recommendationReason">Причина</label><span class="recommendation-reason"><select id="recommendationReason"><option value="corporate">Корпоративный термин</option><option value="abbreviation" selected>Сокращение</option><option value="unclear">Неоднозначное название</option><option value="temporary">Временное имя или заглушка</option><option value="outdated">Устаревший термин</option><option value="other">Другое</option></select><details id="recommendationOther" class="custom-reason-settings" hidden><summary title="Указать свою причину" aria-label="Указать свою причину">⚙</summary><div class="custom-reason-panel"><label>Своя причина<textarea id="recommendationCustom" placeholder="Необязательно" aria-label="Своя причина"></textarea></label><small>Если оставить пустым, появится подсказка «Проверьте термин».</small></div></details></span></div><label>Замена (необязательно)<input id="recommendationReplacement" autocomplete="off" placeholder="Необязательно"></label></div><div class="bar"><button id="recommendationSave" class="primary" type="button">Сохранить запись</button><button id="recommendationCancel" type="button" hidden>Отмена</button><button id="recommendationUndo" type="button" hidden>Вернуть удалённую запись</button></div></div>
+  <div id="recommendationForm" class="recommendation-form field-dict-form" hidden><strong id="recommendationFormTitle">Новая запись</strong><div class="recommendation-fields"><label>Термин<input id="recommendationTerm" autocomplete="off" placeholder="Например, acc"></label><div class="recommendation-reason-field"><label for="recommendationReason">Причина</label><span class="recommendation-reason"><select id="recommendationReason"><option value="corporate">Корпоративный термин</option><option value="abbreviation" selected>Сокращение</option><option value="unclear">Неоднозначное название</option><option value="temporary">Временное имя или заглушка</option><option value="outdated">Устаревший термин</option><option value="other">Другое</option></select><details id="recommendationOther" class="custom-reason-settings" hidden><summary title="Указать свою причину" aria-label="Указать свою причину">⚙</summary><div class="custom-reason-panel"><label>Своя причина<textarea id="recommendationCustom" placeholder="Необязательно" aria-label="Своя причина"></textarea></label><small>Если оставить пустым, появится подсказка «Проверьте термин».</small></div></details></span></div><label>Замена (необязательно)<input id="recommendationReplacement" autocomplete="off" placeholder="Необязательно"></label></div><div class="bar"><button id="recommendationSave" class="primary" type="button">Сохранить запись</button><button id="recommendationCancel" type="button" hidden>Отмена</button></div></div>
+  <button id="recommendationUndo" type="button" hidden>Вернуть удалённую запись</button>
   <p id="dictConflicts" role="status" hidden></p><div id="dictGrid" hidden></div>
   <details id="dictRaw" hidden><summary>JSON — расширенный режим</summary><p class="muted">Формат: term, reason, необязательные replacement и customReason. Причины: corporate, abbreviation, unclear, temporary, outdated, other. Форма и JSON обновляются одновременно.</p><textarea id="lintDictionary" rows="10" aria-label="Словарь в формате JSON"></textarea></details>
   <p id="dictSaveStatus" role="status" class="muted"></p><p id="dictError" role="alert"></p>
@@ -460,7 +466,8 @@ dialog[open]{position:fixed;top:clamp(56px,8vh,96px);bottom:auto;left:0;right:0;
 </section><section data-lint-panel="fields" hidden><h3>Словарь полей</h3>  <p class="muted">Подсказки имён и описаний для редактора DTO.</p>
   <div class="field-dict-toolbar"><label for="fieldDictionarySearch">Поиск</label><input id="fieldDictionarySearch" type="search" placeholder="Имя или описание" autocomplete="off"><span id="fieldDictionaryCount" class="muted"></span><button id="fieldDictionaryNew" type="button">Добавить запись</button></div>
   <div id="fieldDictionaryList" class="field-dict-list" aria-label="Записи словаря"></div>
-  <form id="fieldDictionaryForm" class="field-dict-form"><strong id="fieldDictionaryFormTitle">Новая запись</strong><div class="field-dict-fields"><label>Имя поля<input id="fieldDictionaryName" autocomplete="off" maxlength="200" required></label><label>Описание<input id="fieldDictionaryDescription" autocomplete="off" maxlength="2000"></label></div><div class="bar"><button id="fieldDictionarySave" type="submit" class="primary">Сохранить запись</button><button id="fieldDictionaryCancel" type="button" hidden>Отмена</button><button id="fieldDictionaryUndo" type="button" hidden>Вернуть удалённую запись</button></div></form>
+  <form id="fieldDictionaryForm" class="field-dict-form" hidden><strong id="fieldDictionaryFormTitle">Новая запись</strong><div class="field-dict-fields"><label>Имя поля<input id="fieldDictionaryName" autocomplete="off" maxlength="200" required></label><label>Описание<input id="fieldDictionaryDescription" autocomplete="off" maxlength="2000"></label></div><div class="bar"><button id="fieldDictionarySave" type="submit" class="primary">Сохранить запись</button><button id="fieldDictionaryCancel" type="button" hidden>Отмена</button></div></form>
+  <button id="fieldDictionaryUndo" type="button" hidden>Вернуть удалённую запись</button>
   <p id="fieldDictionaryMessage" role="status" aria-live="polite"></p>
   <div class="field-dict-footer"><button id="fieldDictionaryExport" type="button">Экспорт JSON</button><button type="button" onclick="document.getElementById('fieldDictionaryFile').click()">Импорт JSON</button><input id="fieldDictionaryFile" type="file" accept=".json,application/json" hidden><button id="fieldDictionaryReset" type="button">Восстановить готовые записи</button></div>
 </section></dialog><dialog id="backupDialog" aria-label="Хранение и резервное копирование"><div class="dialog-heading"><h2>Хранение и резервное копирование</h2><button type="button" class="dialog-close" aria-label="Закрыть" title="Закрыть" onclick="document.getElementById('backupDialog').close()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p id="backupState"></p><p>Копия хранится отдельно от браузера. Сохраните её в надёжной папке.</p><p><label><input id="backupWeekly" type="checkbox" checked> Напоминать каждые 7 дней</label></p><p><label><input id="backupChanged" type="checkbox" checked> Напоминать при изменении настроек</label></p><p><label><input id="backupProject" type="checkbox" checked> Включать текущий проект</label></p><h3>Резервное копирование</h3><div class="bar backup-actions"><button class="primary" onclick="makeBackup()">Скачать резервную копию</button></div><h3>Восстановление</h3><div class="bar"><button onclick="$('backupFile').click()">Восстановить из файла</button><input type="file" id="backupFile" hidden accept=".json" onchange="previewBackup(this.files[0])"></div><p id="backupPreview" style="white-space:pre-wrap"></p><div id="restoreOptions" hidden><p><label><input id="restoreSettings" type="checkbox" checked> Восстановить настройки</label></p><p><label><input id="restoreProject" type="checkbox"> Восстановить проект</label></p><button onclick="restoreBackup()">Подтвердить восстановление</button></div><div class="reset-area"><h3>Настройки по умолчанию</h3><p class="muted">Текущий проект останется без изменений.</p><button class="danger-text" onclick="factorySettings()">Сбросить настройки</button></div></dialog>
@@ -1647,12 +1654,12 @@ for (const dialog of document.querySelectorAll('dialog')) {
   const dialog=$('lintDialog'), search=$('fieldDictionarySearch'), list=$('fieldDictionaryList');
   const form=$('fieldDictionaryForm'), name=$('fieldDictionaryName'), desc=$('fieldDictionaryDescription');
   const message=$('fieldDictionaryMessage'), restore=$('fieldDictionaryUndo');
-  let editing=null,removed=null,prepared=false;
+  let editing=null,removed=null,prepared=false,dirty=false;
   function status(text, isError=false){message.textContent=text;message.classList.toggle('is-error',isError)}
-  function clearForm(){editing=null;name.value='';desc.value='';$('fieldDictionaryFormTitle').textContent='Новая запись';$('fieldDictionaryCancel').hidden=true}
+  function clearForm(){editing=null;dirty=false;name.value='';desc.value='';$('fieldDictionaryFormTitle').textContent='Новая запись';$('fieldDictionaryCancel').hidden=true;form.hidden=true;list.before(form)}
   function renderList(){
     const query=search.value.trim().toLocaleLowerCase(), items=fieldDictionary.map((x,i)=>({...x,index:i})).filter(x=>!query||x.name.toLocaleLowerCase().includes(query)||x.description.toLocaleLowerCase().includes(query));
-    list.replaceChildren();$('fieldDictionaryCount').textContent=items.length+' из '+fieldDictionary.length;
+    if(list.contains(form))list.before(form);list.replaceChildren();$('fieldDictionaryCount').textContent=items.length+' из '+fieldDictionary.length;
     if(!items.length){const p=document.createElement('p');p.className='muted';p.textContent='Записей не найдено.';list.append(p);return}
     for(const item of items){
       const row=document.createElement('div');row.className='field-dict-row';
@@ -1660,27 +1667,27 @@ for (const dialog of document.querySelectorAll('dialog')) {
       title.textContent=item.name;detail.textContent=(item.description||'Без описания')+' · '+(item.origin==='builtIn'?'Готовое':'Моё');detail.className='muted';info.append(title,detail);
       const actions=document.createElement('div');actions.className='field-dict-actions';
       const edit=document.createElement('button');edit.type='button';edit.className='dict-icon-button';edit.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4L16.5 3.5z"/></svg>';edit.setAttribute('aria-label','Изменить '+item.name);edit.title='Изменить '+item.name;
-      edit.onclick=()=>{editing=item.index;name.value=item.name;desc.value=item.description;$('fieldDictionaryFormTitle').textContent='Изменить запись';$('fieldDictionaryCancel').hidden=false;status('');name.focus();};
+      edit.onclick=()=>{if(dirty&&!confirm('Есть несохранённый черновик. Перейти к другой записи?'))return;editing=item.index;dirty=false;name.value=item.name;desc.value=item.description;$('fieldDictionaryFormTitle').textContent='Изменить запись';$('fieldDictionaryCancel').hidden=false;status('');row.after(form);form.hidden=false;name.focus();};
       const del=document.createElement('button');del.type='button';del.className='dict-icon-button';del.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg>';del.setAttribute('aria-label','Удалить '+item.name);del.title='Удалить '+item.name;
-      del.onclick=()=>{try{const copy=fieldDictionary.slice(),entry=copy.splice(item.index,1)[0];commitFieldDictionary(copy);removed={entry,index:item.index};restore.hidden=false;clearForm();renderList();status('Запись удалена. Её можно восстановить.')}catch(e){status(e.message,true)}};
-      actions.append(edit,del);row.append(info,actions);list.append(row);
+      del.onclick=()=>{try{if(dirty)throw Error('Сначала сохраните или отмените несохранённый черновик');const copy=fieldDictionary.slice(),entry=copy.splice(item.index,1)[0];commitFieldDictionary(copy);removed={entry,index:item.index};restore.hidden=false;clearForm();renderList();status('Запись удалена. Её можно восстановить.')}catch(e){status(e.message,true)}};
+      actions.append(edit,del);row.append(info,actions);list.append(row);if(editing===item.index&&!form.hidden)list.append(form);
     }
   }
-  function prepare(preset){clearForm();removed=null;restore.hidden=true;search.value='';status(fieldDictionaryReadError?'Сохранённый словарь не удалось прочитать. Импортируйте резервную копию словаря или восстановите настройки.':'',fieldDictionaryReadError);renderList();prepared=true;if(preset){name.value=preset.name||'';desc.value=preset.description||'';name.focus()}}
+  function prepare(preset){clearForm();removed=null;restore.hidden=true;search.value='';status(fieldDictionaryReadError?'Сохранённый словарь не удалось прочитать. Импортируйте резервную копию словаря или восстановите настройки.':'',fieldDictionaryReadError);renderList();prepared=true;if(preset){name.value=preset.name||'';desc.value=preset.description||'';form.hidden=false;$('fieldDictionaryCancel').hidden=false;name.focus()}}
   dialog.addEventListener('close',()=>{prepared=false});
   window.fieldDictionaryTabOpen=()=>{if(!prepared)prepare();else renderList()};
   window.openFieldDictionary=()=>{if(!dialog.open)openLint();lintTab('fields')};
   window.fieldDictionaryFromRow=path=>{const [siblings,i]=locate(path),n=siblings[i];if(!n)return;document.querySelectorAll('.row-menu[open]').forEach(x=>x.open=false);if(!dialog.open)openLint();lintTab('fields');prepare({name:n.name,description:n.desc})};
   search.addEventListener('input',renderList);
-  $('fieldDictionaryNew').addEventListener('click',()=>{clearForm();status('');name.focus()});
+  $('fieldDictionaryNew').addEventListener('click',()=>{if(dirty&&!confirm('Есть несохранённый черновик. Начать новую запись?'))return;clearForm();status('');form.hidden=false;$('fieldDictionaryCancel').hidden=false;name.focus()});
   $('fieldDictionaryCancel').addEventListener('click',()=>{clearForm();status('')});
-  form.addEventListener('input',()=>clearSaveFeedback('fieldDictionarySave'));
+  form.addEventListener('input',()=>{dirty=true;clearSaveFeedback('fieldDictionarySave')});
   form.addEventListener('submit',event=>{event.preventDefault();clearSaveFeedback('fieldDictionarySave');try{
     const entry={name:name.value.trim(),description:desc.value.trim(),origin:'user'};
     const duplicate=fieldDictionary.findIndex((x,i)=>x.name.toLowerCase()===entry.name.toLowerCase()&&i!==editing);
     if(duplicate>=0)throw Error('Такое имя уже есть в словаре. Найдите и измените существующую запись.');
     const next=fieldDictionary.slice();if(editing===null)next.push(entry);else next[editing]=entry;
-    commitFieldDictionary(next);removed=null;restore.hidden=true;clearForm();renderList();status('');saveFeedback('fieldDictionarySave');
+    commitFieldDictionary(next);removed=null;restore.hidden=true;clearForm();renderList();status('Запись сохранена.');
   }catch(e){status(e.message,true)}});
   restore.addEventListener('click',()=>{if(!removed)return;try{const next=fieldDictionary.slice();next.splice(Math.min(removed.index,next.length),0,removed.entry);commitFieldDictionary(next);removed=null;restore.hidden=true;renderList();status('Запись восстановлена.')}catch(e){status(e.message,true)}});
   $('fieldDictionaryReset').addEventListener('click',()=>{if(!confirm(fieldDictionaryReadError?'Сохранённый словарь не удалось прочитать. Заменить повреждённые данные готовыми записями?':'Восстановить готовые записи? Ваши записи сохранятся.'))return;try{const custom=fieldDictionary.filter(x=>x.origin==='user'),keys=new Set(custom.map(x=>x.name.toLowerCase())),next=[...defaultFieldDictionary().filter(x=>!keys.has(x.name.toLowerCase())),...custom];commitFieldDictionary(next,true);removed=null;restore.hidden=true;clearForm();renderList();status('Готовые записи восстановлены; ваши записи сохранены.')}catch(e){status(e.message,true)}});
@@ -1705,13 +1712,13 @@ for (const dialog of document.querySelectorAll('dialog')) {
 // The visible list uses the existing dictionary model and automatic persistence.
 (() => {
   const dialog=$('lintDialog'),search=$('recommendationSearch'),list=$('recommendationList');
-  const term=$('recommendationTerm'),reason=$('recommendationReason'),replacement=$('recommendationReplacement'),custom=$('recommendationCustom'),other=$('recommendationOther');
+  const form=$('recommendationForm'),term=$('recommendationTerm'),reason=$('recommendationReason'),replacement=$('recommendationReplacement'),custom=$('recommendationCustom'),other=$('recommendationOther');
   let editing=null,dirty=false,stale=false,removed=null,originalTerm=null,initialReason=null,initialCustom='';
   const labels={corporate:'Корпоративный термин',abbreviation:'Сокращение',unclear:'Неоднозначное название',temporary:'Временное имя или заглушка',outdated:'Устаревший термин',other:'Другое'};
   const pen='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4L16.5 3.5z"/></svg>';
   const trash='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg>';
   function notice(message){dictionarySetStatus('',message)}
-  function reset(){editing=null;dirty=false;stale=false;originalTerm=null;initialReason=null;initialCustom='';term.value='';reason.value='abbreviation';replacement.value='';custom.value='';other.hidden=true;other.open=false;$('recommendationFormTitle').textContent='Новая запись';$('recommendationCancel').hidden=true}
+  function reset(){editing=null;dirty=false;stale=false;originalTerm=null;initialReason=null;initialCustom='';term.value='';reason.value='abbreviation';replacement.value='';custom.value='';other.hidden=true;other.open=false;$('recommendationFormTitle').textContent='Новая запись';$('recommendationCancel').hidden=true;form.hidden=true;list.before(form)}
   function values(){const c=reason.value==='other'?custom.value:(reason.value===initialReason?initialCustom:'');return readUnifiedTerms([{term:term.value,reason:reason.value,customReason:c,replacement:replacement.value}])[0]}
   function sync(terms){
     const clean=readUnifiedTerms(terms),next=readLintConfig({...lintConfig,terms:clean});
@@ -1720,7 +1727,7 @@ for (const dialog of document.querySelectorAll('dialog')) {
   }
   function draw(){
     const q=search.value.trim().toLocaleLowerCase(),all=dictionaryEditorSnapshot.map((x,i)=>({...x,index:i})),items=all.filter(x=>!q||[x.term,labels[x.reason]||'',x.customReason||'',x.replacement||''].some(v=>v.toLocaleLowerCase().includes(q)));
-    list.replaceChildren();$('recommendationCount').textContent=items.length+' из '+all.length;
+    if(list.contains(form))list.before(form);list.replaceChildren();$('recommendationCount').textContent=items.length+' из '+all.length;
     const grouped=new Map();for(const x of all){const k=x.term.toLowerCase();grouped.set(k,(grouped.get(k)||0)+1)}
     if(!items.length){let p=document.createElement('p');p.className='muted';p.textContent='Записей не найдено.';list.append(p);return}
     for(const x of items){
@@ -1728,22 +1735,22 @@ for (const dialog of document.querySelectorAll('dialog')) {
       detail.className='muted';detail.textContent=(x.customReason||labels[x.reason]||x.reason)+(x.replacement?' · Замена: '+x.replacement:'')+(grouped.get(x.term.toLowerCase())>1?' · Повтор термина':'');info.append(name,detail);
       let actions=document.createElement('div');actions.className='field-dict-actions';
       let edit=document.createElement('button');edit.type='button';edit.className='dict-icon-button';edit.innerHTML=pen;edit.setAttribute('aria-label','Изменить рекомендацию '+x.term);edit.title='Изменить '+x.term;
-      edit.onclick=()=>{if(dirty&&!confirm('Есть несохранённый черновик. Перейти к другой записи?'))return;editing=x.index;originalTerm=x.term;initialReason=x.reason;initialCustom=x.customReason||'';dirty=false;stale=false;term.value=x.term;reason.value=x.reason;replacement.value=x.replacement||'';custom.value=x.customReason||'';other.hidden=x.reason!=='other';other.open=false;$('recommendationFormTitle').textContent='Изменить запись';$('recommendationCancel').hidden=false;dictionarySetStatus('','');term.focus()};
+      edit.onclick=()=>{if(dirty&&!confirm('Есть несохранённый черновик. Перейти к другой записи?'))return;editing=x.index;originalTerm=x.term;initialReason=x.reason;initialCustom=x.customReason||'';dirty=false;stale=false;term.value=x.term;reason.value=x.reason;replacement.value=x.replacement||'';custom.value=x.customReason||'';other.hidden=x.reason!=='other';other.open=false;$('recommendationFormTitle').textContent='Изменить запись';$('recommendationCancel').hidden=false;dictionarySetStatus('','');row.after(form);form.hidden=false;term.focus()};
       let del=document.createElement('button');del.type='button';del.className='dict-icon-button';del.innerHTML=trash;del.setAttribute('aria-label','Удалить рекомендацию '+x.term);del.title='Удалить '+x.term;
       del.onclick=()=>{try{if(dirty)throw Error('Сначала исправьте или отмените несохранённый черновик');const next=dictionaryEditorSnapshot.slice(),entry=next.splice(x.index,1)[0];sync(next);removed={entry,index:x.index};$('recommendationUndo').hidden=false;reset();draw();dictionarySetStatus('Запись удалена. Её можно восстановить.','')}catch(e){notice(e.message)}};
-      actions.append(edit,del);row.append(info,actions);list.append(row);
+      actions.append(edit,del);row.append(info,actions);list.append(row);if(editing===x.index&&!form.hidden)list.append(form);
     }
   }
   function markDirty(){clearSaveFeedback('recommendationSave');dirty=true;stale=false;$('recommendationCancel').hidden=false;dictionarySetStatus('','')}
   function saveRecommendation(){
-    clearSaveFeedback('recommendationSave');try{const entry=values(),next=dictionaryEditorSnapshot.slice();if(editing===null)next.push(entry);else if(editing>=next.length)throw Error('Запись изменилась. Выберите её заново');else next[editing]=entry;sync(next);reset();removed=null;$('recommendationUndo').hidden=true;draw();dictionarySetStatus('','');saveFeedback('recommendationSave')}catch(e){notice(e.message+'. Изменения не сохранены.')}
+    clearSaveFeedback('recommendationSave');try{const entry=values(),next=dictionaryEditorSnapshot.slice();if(editing===null)next.push(entry);else if(editing>=next.length)throw Error('Запись изменилась. Выберите её заново');else next[editing]=entry;sync(next);reset();removed=null;$('recommendationUndo').hidden=true;draw();dictionarySetStatus('Запись сохранена.','')}catch(e){notice(e.message+'. Изменения не сохранены.')}
   }
   function setOther(){other.hidden=reason.value!=='other';if(other.hidden)other.open=false;const summary=other.querySelector('summary');summary.classList.toggle('has-value',!!custom.value.trim());summary.title=custom.value.trim()?'Изменить свою причину':'Указать свою причину';summary.setAttribute('aria-label',summary.title)}
   for(const el of [term,replacement,custom])el.addEventListener('input',()=>{setOther();markDirty()});
   reason.addEventListener('change',()=>{setOther();markDirty()});
   $('recommendationSave').addEventListener('click',saveRecommendation);
   search.addEventListener('input',draw);
-  $('recommendationNew').addEventListener('click',()=>{if(dirty&&!confirm('Есть несохранённый черновик. Начать новую запись?'))return;reset();dictionarySetStatus('','');term.focus()});
+  $('recommendationNew').addEventListener('click',()=>{if(dirty&&!confirm('Есть несохранённый черновик. Начать новую запись?'))return;reset();dictionarySetStatus('','');form.hidden=false;$('recommendationCancel').hidden=false;term.focus()});
   $('recommendationCancel').addEventListener('click',()=>{reset();dictionarySetStatus('','')});
   $('recommendationUndo').addEventListener('click',()=>{if(!removed)return;try{if(dirty)throw Error('Сначала исправьте или отмените несохранённый черновик');const next=dictionaryEditorSnapshot.slice();next.splice(Math.min(removed.index,next.length),0,removed.entry);sync(next);removed=null;$('recommendationUndo').hidden=true;draw();dictionarySetStatus('Запись восстановлена.','')}catch(e){notice(e.message)}});
   $('recommendationExport').addEventListener('click',()=>{try{if(dictionaryJsonInvalid)throw Error('Исправьте JSON перед экспортом');download('DTO_Recommendations.json',JSON.stringify(dictionaryEditorSnapshot,null,2),'application/json')}catch(e){notice(e.message)}});
