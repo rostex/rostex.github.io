@@ -371,6 +371,16 @@ dialog[open]{position:fixed;top:clamp(56px,8vh,96px);bottom:auto;left:0;right:0;
 .field-error{display:block;flex-basis:100%;width:100%;margin-top:4px;color:var(--danger);font-size:12px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
 .type-popover label:has(.field-error){flex-wrap:wrap}
 
+/* Keep long values from stretching the import preview; preserve full text. */
+#importPreview table{width:100%;min-width:780px;table-layout:fixed}
+#importPreview th:first-child{width:35%}
+#importPreview th:nth-child(2){width:13%}
+#importPreview th:nth-child(3){width:15%}
+#importPreview th:nth-child(4){width:14%}
+#importPreview th:nth-child(5){width:14%}
+#importPreview th:nth-child(6){width:9%}
+#importPreview td{overflow-wrap:anywhere;word-break:normal}
+
 /* Empty results remain distinct from structural errors. */
 #lintMessage:empty{display:none}
 #lintDialog .lint-table td.lint-empty{padding:18px 12px;text-align:center;color:var(--muted)}
