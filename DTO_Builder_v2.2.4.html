@@ -372,6 +372,7 @@ dialog[open]{position:fixed;top:clamp(56px,8vh,96px);bottom:auto;left:0;right:0;
 .type-popover label:has(.field-error){flex-wrap:wrap}
 
 /* Empty results remain distinct from structural errors. */
+#lintMessage:empty{display:none}
 #lintDialog .lint-table td.lint-empty{padding:18px 12px;text-align:center;color:var(--muted)}
 
 /* Softer editor grid, with clear focus and validation states. */
@@ -962,7 +963,7 @@ function captureLint() {
 }
 function updateLintApplyState(){$('applyLintButton').disabled=!$('lintList').querySelector('[data-lint]:checked')}
 $('lintList').addEventListener('change',event=>{if(event.target.matches('[data-lint]'))updateLintApplyState()});
-function renderLintResults(){lintResults=analyzeDTO(roots);$('lintMessage').textContent='Замечаний: '+lintResults.length+'. Рекомендации не блокируют формирование примеров.';$('lintList').innerHTML=lintResults.map((r,i)=>`<tr><td>${r.next?`<input type="checkbox" data-lint="${i}" aria-label="Выбрать исправление">`:''}</td><td><button type="button" class="field-link" title="${esc(r.path)}" onclick="jumpLint(${i})">${esc(r.path)}</button></td><td>${esc(r.msg)}</td><td>${r.next?`<input data-proposal="${i}" value="${esc(r.next)}" aria-label="Новое имя">`:'—'}</td></tr>`).join('')||`<tr><td colspan="4" class="lint-empty">${issues(roots).length||!validTitle()?'Рекомендаций нет. Ошибки структуры перечислены выше.':'Замечаний нет. Ошибок структуры и рекомендаций не обнаружено.'}</td></tr>`;const hasSelectable=lintResults.some(r=>r.next);$('lintSelectAll').disabled=!hasSelectable;$('lintClearSelection').disabled=!hasSelectable;updateLintApplyState();paintLint();refreshLintStructure()}
+function renderLintResults(){lintResults=analyzeDTO(roots);$('lintMessage').textContent='';$('lintList').innerHTML=lintResults.map((r,i)=>`<tr><td>${r.next?`<input type="checkbox" data-lint="${i}" aria-label="Выбрать исправление">`:''}</td><td><button type="button" class="field-link" title="${esc(r.path)}" onclick="jumpLint(${i})">${esc(r.path)}</button></td><td>${esc(r.msg)}</td><td>${r.next?`<input data-proposal="${i}" value="${esc(r.next)}" aria-label="Новое имя">`:'—'}</td></tr>`).join('')||`<tr><td colspan="4" class="lint-empty">${issues(roots).length||!validTitle()?'Рекомендаций нет. Ошибки структуры перечислены выше.':'Замечаний нет. Ошибок структуры и рекомендаций не обнаружено.'}</td></tr>`;const hasSelectable=lintResults.some(r=>r.next);$('lintSelectAll').disabled=!hasSelectable;$('lintClearSelection').disabled=!hasSelectable;updateLintApplyState();paintLint();refreshLintStructure()}
 function runLint(){try{lintConfig=captureLint();const saved=storeSettings();renderLintResults();if(!saved){$('lintMessage').textContent='Не удалось сохранить настройки в браузере.';return false}return true}catch(e){$('lintMessage').textContent=e.message;return false}}
 function saveLintSettings(){clearSaveFeedback('lintSettingsSave');if(runLint())saveFeedback('lintSettingsSave')}
 let lintActive=true;
