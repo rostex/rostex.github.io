@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DTO Builder 2.7.1 · Руководство для Confluence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5fa;color:#192945;font:16px/1.55 Arial,sans-serif}
+nav,article{max-width:990px;margin:auto;padding:20px 44px}nav{position:sticky;top:0;background:#f4f5fa;display:flex;gap:20px;align-items:center;font-size:14px}
+button{padding:12px 18px;background:#473fca;color:white;border:none;border-radius:7px;font:inherit;font-weight:bold;cursor:pointer;white-space:nowrap}
+article{background:white;padding-bottom:40px;margin-bottom:56px;border:1px solid #dce0ed;border-radius:12px}
+h1{font-size:34px;margin:12px 0 6px}h2{font-size:22px;margin:29px 0 10px}
+p,ol,ul{margin:10px 0}li{margin:6px 0}table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid #d1d8e5;padding:10px 14px;text-align:left;vertical-align:top}
+th{background:#eef0ff}td:first-child{width:27%}code{font-size:.93em;background:#f2f4f9;padding:2px 4px}
+@media print{nav{display:none}article{border:none;padding:0}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav><button id="copy">Скопировать страницу</button><span id="message" role="status">Вставьте в редактор Confluence через Ctrl + V. Прикрепите файл приложения и добавьте ссылку на него в строке «Скачать».</span></nav>
+<article id="guide">
+<h1>DTO Builder</h1>
+<p style="font-size:18px">Опишите запрос и ответ API, проверьте поля и получите примеры JSON и XML вместе с таблицей для Confluence.</p>
+<p style="background:#f0f1ff;border-left:4px solid #5147cf;padding:14px 18px"><strong>Скачать — DTO_Builder.html</strong> · Версия <strong>2.7.1</strong><br>Сохраните файл на компьютере и откройте двойным щелчком в настольном браузере. Если открылся предпросмотр, выберите «Сохранить ссылку как…». Установка и подключение к сети для работы не нужны.</p>
+<h2>Первый контракт за пять шагов</h2>
+<ol>
+<li><strong>Создайте вкладку.</strong> При первом запуске откроется демонстрационный пример. Нажмите «+» и задайте имя, например <code>PaymentRequest</code>. Используйте латиницу.</li>
+<li><strong>Добавьте поля.</strong> Введите <code>accountId</code> и выберите подсказку из словаря. Для нового поля подставятся тип, описание и пример. Если есть готовый JSON, XML или таблица, откройте «Импорт» и проверьте структуру перед применением.</li>
+<li><strong>Подготовьте ответ.</strong> Создайте <code>PaymentResponse</code> в соседней вкладке. Скопируйте общие поля через «…» рядом с именем. Объект переносится вместе с дочерними полями.</li>
+<li><strong>Проверьте результат.</strong> Откройте «Проверка DTO». Исправьте ошибки структуры и просмотрите рекомендации. Перед переименованием сверьтесь с действующим API.</li>
+<li><strong>Поделитесь контрактом.</strong> В разделе «JSON / XML» скопируйте пример. В разделе «Confluence» нажмите «Копировать таблицу» и вставьте её на страницу. Сохраните каждый DTO в отдельный файл.</li>
+</ol>
+<h2>Как сохранить работу</h2>
+<p><strong>Точка на вкладке</strong> означает, что изменения ещё не записаны в файл DTO. Она может отображаться одновременно со статусом «Сохранено в браузере».</p>
+<table>
+<thead><tr><th>Задача</th><th>Что выбрать</th><th>Что получите</th></tr></thead>
+<tbody>
+<tr><td><strong>Передать один DTO</strong></td><td>«Сохранить» или стрелка → «Сохранить как…»</td><td>JSON-файл проекта активной вкладки. Коллега откроет его кнопкой «Открыть».</td></tr>
+<tr><td><strong>Продолжить позже</strong></td><td>Статус вверху → автосохранение</td><td>Вкладки и их порядок в этом браузере. Файлы на диске остаются без изменений.</td></tr>
+<tr><td><strong>Перенести всю работу</strong></td><td>Статус вверху → «Настройки и все открытые DTO» → «Скачать резервную копию»</td><td>Один файл с открытыми DTO, словарями, правилами и настройками генерации. Можно выбрать только настройки или добавить к ним один активный DTO.</td></tr>
+</tbody></table>
+<p style="background:#fff6df;border-left:4px solid #d89516;padding:14px 18px"><strong>Перед обновлением</strong> проверьте, что копия скачалась. В версии 2.7.0 сохраните каждый DTO отдельно, её резервная копия включает максимум один проект. При смене браузера, профиля, имени или пути к HTML-файлу локальная сессия может оказаться недоступной.</p>
+<h2>Несколько DTO и восстановление</h2>
+<ul>
+<li><strong>Работайте в одном окне.</strong> Открывайте DTO на вкладках внутри редактора. У каждой свой поиск, свои свёрнутые ветки и история отмены. История отмены и внутренний буфер копирования сбрасываются при перезагрузке.</li>
+<li><strong>Дополнительное окно.</strong> Изменения можно сохранить в файлы. Для передачи автосохранения сохраните важные DTO, закройте основное окно или освободите запись через статус. В другом окне нажмите «Сделать основным». При конфликте выберите, какую сессию оставить.</li>
+<li><strong>Автосохранение выключено.</strong> При запуске откроется демо. Чтобы вернуться к предыдущей сессии, нажмите на статус и выберите «Загрузить вкладки из браузера».</li>
+<li><strong>Восстановление копии.</strong> Нажмите на статус → «Восстановить из файла». Проверьте состав и отметьте нужные данные. Восстановление всех вкладок заменит текущую сессию. Сначала скачайте её копию.</li>
+<li><strong>Запись приостановлена.</strong> Сохраните доступные DTO в файлы. Если приложение предлагает скачать исходные данные, сделайте это до замены сессии.</li>
+</ul>
+<h2>Полезные приёмы</h2>
+<table><thead><tr><th>Управление</th><th>Действие</th></tr></thead><tbody>
+<tr><td><strong>Ctrl + Enter</strong></td><td>Перейти от ввода текста к навигации стрелками. Enter открывает ячейку для редактирования, Esc закрывает подсказки или завершает ввод.</td></tr>
+<tr><td><strong>Insert → имя → Enter</strong></td><td>Вставить поле ниже и подтвердить имя. Сразу нажмите Insert для следующего поля.</td></tr>
+<tr><td><strong>Ctrl + щелчок по ручке</strong></td><td>Выбрать несколько полей одного родителя. Перетащите группу за ручку или используйте Ctrl + ↑ / ↓.</td></tr>
+<tr><td><strong>Ctrl + C / Ctrl + V</strong></td><td>В режиме навигации скопировать поля и вставить ниже выбранного. Во время ввода сочетания работают с текстом.</td></tr>
+<tr><td><strong>Ctrl + Z / Ctrl + Y</strong></td><td>В режиме навигации отменить или повторить изменение активного DTO.</td></tr>
+</tbody></table>
+<h2>Что проверить перед публикацией</h2>
+<ul>
+<li>После импорта сверьте типы, обязательность, точность decimal и границы массивов. По одному примеру данных эти ограничения не всегда можно определить.</li>
+<li>Для массива с минимумом 1 генератор добавит хотя бы один элемент даже при выборе 0. Для пустого массива проверьте нижнюю границу.</li>
+<li>Если при вставке в Confluence пропала вложенность, скачайте HTML из раздела «Confluence», откройте его и скопируйте таблицу оттуда.</li>
+<li>Используйте тестовые данные. Перед передачей резервной копии проверьте все включённые вкладки и содержимое словарей.</li>
+</ul>
+<h2>Что изменилось с версии 2.3.1</h2>
+<p><strong>2.7.1</strong> · Защита от одновременной записи из разных окон, резервная копия всех DTO и восстановление исправных вкладок при повреждении одной из них.</p>
+<p><strong>2.7</strong> · Несколько DTO в одном окне, перенос веток между документами и отдельная история для каждой вкладки.</p>
+<p><strong>2.5–2.6</strong> · Компактный редактор, навигация с клавиатуры, автозаполнение из словаря и автоматическое обновление примеров.</p>
+<p style="color:#526482">Автор приложения — Александр Некрасов</p>
+</article>
+<script>
+const guide=document.getElementById('guide');
+for(const el of guide.querySelectorAll('table,th,td,h1,h2,code')) {
+  const style=getComputedStyle(el);
+  for(const key of ['border','padding','backgroundColor','textAlign','verticalAlign','fontSize','borderCollapse'])
+    el.style[key]=style[key];
+}
+document.getElementById('copy').onclick=()=>{
+  const selection=getSelection(),range=document.createRange();
+  range.selectNodeContents(guide);
+  selection.removeAllRanges();
+  selection.addRange(range);
+  let copied=false;
+  try {copied=document.execCommand('copy')} catch {}
+  if(copied) selection.removeAllRanges();
+  document.getElementById('message').textContent=copied ?
+    'Скопировано. Вставьте через Ctrl + V и свяжите имя файла с вложением.' :
+    'Текст выделен. Нажмите Ctrl + C и вставьте в Confluence через Ctrl + V.';
+};
+</script>
+</body></html>
